@@ -143,7 +143,7 @@ export default function App() {
     const raw = bidAmounts[lotId];
     const amt = parseInt(raw, 10);
     if (!bidder.trim()) { flash(lotId, "Enter your name first", false); return; }
-    if (!raw || isNaN(amt) || amt < 1 || String(amt) !== String(raw)) { flash(lotId, "Whole dollar amount ($1 min)", false); return; }
+    if (!raw || isNaN(amt) || amt < 1 || String(amt) !== String(raw)) { flash(lotId, "Bids must be in whole dollar amounts ($1 min)", false); return; }
 
     try {
       await runTransaction(db, async (tx) => {
@@ -344,7 +344,7 @@ export default function App() {
             {title:"How The Auction Works",color:"#1e3a8a",light:"#eff6ff",border:"#bfdbfe",items:[
               "All 62 teams are open for bidding simultaneously — there is no set order.",
               "The auction closes automatically 1 hour before the first tournament game tips off. All bids must be placed before that deadline.",
-              "Each team goes to the highest bidder when the auction closes. If two bids are equal, the earlier bid wins.",
+              "Each team goes to the highest bidder when the auction closes. A new bid must exceed the current high bid.",
               "Bids must be whole dollar amounts with a minimum of $1. Fractional bids (e.g. $1.25) are not accepted.",
               "You can bid on as many teams as you like. There is no per-person budget limit.",
               "15 seeds and 16 seeds are sold as packages — one bid wins all four teams of that seed across all regions.",
@@ -357,21 +357,20 @@ export default function App() {
             {title:"Unclaimed Teams",color:"#92400e",light:"#fffbeb",border:"#fcd34d",items:[
               "If a team receives no bids by the time the auction closes, that team is unowned for the duration of the tournament.",
               "Any payouts the unowned team would have earned based on round advancement are added to the championship winner's payout.",
-              "This means the championship winner's total payout can exceed the standard 29.25% of the pool if unowned teams advance deep.",
+              "This means the championship winner's total payout can exceed the standard maximum of 29.25% of the pool if unowned teams advance in the tournament.",
             ]},
             {title:"Payout Structure (Cumulative)",color:"#1e3a8a",light:"#eff6ff",border:"#bfdbfe",items:[
               "All prizes are cumulative — a team earns the payout for every round it wins, not just the final round reached.",
               `Round of 32: +${PAYOUT_PCT.r32}% of the pool (${CUMULATIVE_PCT.r32}% total if eliminated here).`,
-              `Sweet 16: +${PAYOUT_PCT.s16}% of the pool (${CUMULATIVE_PCT.s16}% total cumulative).`,
-              `Elite 8: +${PAYOUT_PCT.e8}% of the pool (${CUMULATIVE_PCT.e8}% total cumulative).`,
-              `Final Four: +${PAYOUT_PCT.f4}% of the pool (${CUMULATIVE_PCT.f4}% total cumulative).`,
-              `Championship finalist: +${PAYOUT_PCT.finalist}% of the pool (${CUMULATIVE_PCT.finalist}% total cumulative).`,
-              `Championship winner: +${PAYOUT_PCT.champ}% of the pool (${CUMULATIVE_PCT.champ}% total cumulative — the maximum any single team can earn).`,
-              `Upset bonus: ${PAYOUT_PCT.upset}% of the pool — see below. This is paid in addition to round-advancement prizes.`,
+              `Sweet 16: +${PAYOUT_PCT.s16}% of the pool (${CUMULATIVE_PCT.s16}% total).`,
+              `Elite 8: +${PAYOUT_PCT.e8}% of the pool (${CUMULATIVE_PCT.e8}% total).`,
+              `Final Four: +${PAYOUT_PCT.f4}% of the pool (${CUMULATIVE_PCT.f4}% total).`,
+              `Championship finalist: +${PAYOUT_PCT.finalist}% of the pool (${CUMULATIVE_PCT.finalist}% total).`,
+              `Championship winner: +${PAYOUT_PCT.champ}% of the pool (${CUMULATIVE_PCT.champ}% total).`,
               "All payouts are calculated as a percentage of the final pool (sum of all winning bids) and are distributed at the conclusion of the tournament.",
             ]},
             {title:"The Upset Bonus",color:"#6b21a8",light:"#faf5ff",border:"#d8b4fe",items:[
-              "One upset bonus is awarded at the conclusion of the tournament to the owner of the lowest-seeded team to win at least one game.",
+              "One upset bonus is awarded at the conclusion of the tournament to the owner of the team with the highest seed number to win at least one game.",
               "If multiple teams tie for the lowest winning seed, the bonus is split evenly between their owners.",
               "The 15-seed and 16-seed packages each cover four teams — if any of those teams earns the upset, the package owner collects.",
               "If the upset-winning team is unowned or forfeited, the upset bonus rolls to the championship winner.",
